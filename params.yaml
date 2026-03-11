@@ -36,7 +36,7 @@ train:
     kernel: rbf
     C: 10.0
     gamma: scale
-    probability: true      # needed to get confidence scores
+    probability: true
 
   # ---- MLP settings ----
   mlp:
