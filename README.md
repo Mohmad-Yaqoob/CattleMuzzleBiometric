@@ -1,1 +1,112 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/D0cr33lW)
+# 🐄 Cattle Muzzle Biometric Identification Pipeline
+### DA5402 Assignment A3/A4 — Reproducible ML with DVC
+
+Cattle muzzles are as unique as human fingerprints. This project builds a fully
+reproducible classification pipeline that identifies individual cattle from muzzle images.
+
+---
+
+## 📁 Project Structure
+
+```
+cattle-biometrics/
+├── data/
+│   ├── raw/              ← original dataset (dvc tracked, not in git)
+│   ├── prepared/         ← resized + split by prepare stage
+│   └── processed/        ← augmented or feature-extracted by transform stage
+├── src/
+│   ├── prepare.py        ← Stage 1: resize, filter, split
+│   ├── transform.py      ← Stage 2: augment or extract features
+│   ├── train.py          ← Stage 3: train model, save artifact
+│   └── evaluate.py       ← Stage 4: compute F1, generate plots
+├── models/               ← saved model artifacts (dvc tracked)
+├── metrics/              ← JSON metrics files (read by dvc metrics show)
+├── plots/                ← confusion matrices etc. (read by dvc plots)
+├── reports/              ← final PDF report
+├── params.yaml           ← ALL hyperparameters live here
+├── dvc.yaml              ← pipeline stage definitions
+└── requirements.txt
+```
+
+---
+
+## 🚀 Quickstart
+
+```bash
+# 1. Clone the repo
+git clone <your-repo-url>
+cd cattle-biometrics
+
+# 2. Create and activate virtual environment
+python -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
+
+# 3. Install dependencies
+pip install -r requirements.txt
+
+# 4. Pull the data (after DVC remote is configured)
+dvc pull
+
+# 5. Run the full pipeline
+dvc repro
+
+# 6. See metrics
+dvc metrics show
+
+# 7. See plots
+dvc plots show
+```
+
+---
+
+## 🧪 Experiments
+
+| Branch | Model | Feature | Macro F1 |
+|--------|-------|---------|----------|
+| `exp/traditional-ml` | SVM | HOG | TBD |
+| `exp/shallow-nn` | MLP | HOG | TBD |
+| `exp/transfer-learning` | ResNet50 | CNN | TBD |
+
+---
+
+## 🔁 Switching Between Experiments
+
+All you need to do is change `train.model_type` in `params.yaml`:
+
+```yaml
+train:
+  model_type: svm       # options: svm, mlp, resnet50
+```
+
+Then run `dvc repro` — DVC figures out which stages need to re-run.
+
+---
+
+## 📊 Viewing Results
+
+```bash
+# Show current metrics
+dvc metrics show
+
+# Compare across experiments/branches
+dvc metrics diff
+
+# Show plots
+dvc plots show plots/confusion_matrix.csv
+```
+
+---
+
+## 🏷️ Git Tags (Data Versions)
+
+| Tag | Description |
+|-----|-------------|
+| `data-v1` | Raw dataset added to DVC |
+| `data-v2` | Augmented processed dataset |
+
+---
+
+## ⚠️ AI Assistance Disclosure
+
+Code blocks assisted by AI are marked with `# Assisted by Claude` comments
+as required by the course code of conduct.

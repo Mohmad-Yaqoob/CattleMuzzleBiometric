@@ -1,0 +1,103 @@
+# ============================================================
+# dvc.yaml — The complete pipeline definition
+#
+# Each stage declares:
+#   cmd    — the command DVC runs
+#   deps   — files/folders this stage DEPENDS on
+#   params — which params.yaml keys trigger a re-run
+#   outs   — files this stage PRODUCES (DVC caches these)
+#   metrics/plots — special outputs DVC knows how to display
+#
+# Run the full pipeline with:  dvc repro
+# Run a single stage with:     dvc repro <stage_name>
+# ============================================================
+
+stages:
+
+  # ----------------------------------------------------------
+  # STAGE 1: prepare
+  # Reads raw data, filters small classes, resizes images,
+  # and creates the 90/10 train+val / test split.
+  # ----------------------------------------------------------
+  prepare:
+    cmd: python src/prepare.py
+    deps:
+      - src/prepare.py
+      - data/raw              # the raw dataset (dvc tracked)
+    params:
+      - prepare.image_size
+      - prepare.test_split
+      - prepare.val_split
+      - prepare.random_seed
+      - prepare.min_images_per_class
+    outs:
+      - data/prepared         # resized images + split folders
+
+  # ----------------------------------------------------------
+  # STAGE 2: transform
+  # Takes the prepared data and either:
+  #   - applies augmentations (for deep learning)
+  #   - extracts HOG/SIFT features (for SVM/MLP)
+  # Produces data-v2 and the feature .npy files
+  # ----------------------------------------------------------
+  transform:
+    cmd: python src/transform.py
+    deps:
+      - src/transform.py
+      - data/prepared
+    params:
+      - transform.augment
+      - transform.horizontal_flip
+      - transform.rotation_degrees
+      - transform.brightness_jitter
+      - transform.contrast_jitter
+      - transform.feature_type
+      - transform.hog_orientations
+      - transform.hog_pixels_per_cell
+      - transform.hog_cells_per_block
+      - prepare.random_seed
+    outs:
+      - data/processed        # augmented images or feature arrays
+
+  # ----------------------------------------------------------
+  # STAGE 3: train
+  # Trains whichever model is set in params.yaml under
+  # train.model_type. Saves the artifact to models/
+  # ----------------------------------------------------------
+  train:
+    cmd: python src/train.py
+    deps:
+      - src/train.py
+      - data/processed
+    params:
+      - train.model_type
+      - train.random_seed
+      - train.svm
+      - train.mlp
+      - train.resnet50
+    outs:
+      - models/model_artifact  # .pkl for SVM/MLP, .pt for ResNet
+
+  # ----------------------------------------------------------
+  # STAGE 4: evaluate
+  # Loads the saved model, runs it on the test set,
+  # computes Macro F1, and saves metrics + plots.
+  # ----------------------------------------------------------
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+      - src/evaluate.py
+      - models/model_artifact
+      - data/processed
+    params:
+      - evaluate.metric
+      - evaluate.save_confusion_matrix
+      - train.model_type
+    metrics:
+      - metrics/scores.json:    # dvc metrics show reads this
+          cache: false
+    plots:
+      - plots/confusion_matrix.csv:   # dvc plots show reads this
+          cache: false
+      - metrics/training_history.json:
+          cache: false

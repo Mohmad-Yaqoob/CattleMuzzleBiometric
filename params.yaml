@@ -1,0 +1,63 @@
+# ============================================================
+# params.yaml — Single source of truth for ALL hyperparameters
+# If you change anything here, DVC will only re-run the stages
+# that actually depend on what you changed. That's the magic.
+# ============================================================
+
+prepare:
+  image_size: 128          # resize all images to 128x128 pixels
+  test_split: 0.10         # 10% goes to the untouched test set
+  val_split: 0.15          # 15% of training data becomes validation
+  random_seed: 42          # fix the seed so splits are always the same
+  min_images_per_class: 3  # ignore any cattle folder with fewer than 3 images
+
+transform:
+  # ---- Augmentation settings (used in v2 processed data) ----
+  augment: true
+  horizontal_flip: true
+  rotation_degrees: 15
+  brightness_jitter: 0.2
+  contrast_jitter: 0.2
+
+  # ---- Feature extraction settings (used for SVM and MLP) ----
+  feature_type: hog        # options: hog, sift, raw
+  hog_orientations: 9
+  hog_pixels_per_cell: 8
+  hog_cells_per_block: 2
+
+train:
+  # ---- Shared settings ----
+  random_seed: 42
+  model_type: svm          # options: svm, mlp, resnet50
+                           # Change this to switch experiments
+
+  # ---- SVM settings ----
+  svm:
+    kernel: rbf
+    C: 10.0
+    gamma: scale
+    probability: true      # needed to get confidence scores
+
+  # ---- MLP settings ----
+  mlp:
+    hidden_layers: [512, 256, 128]
+    activation: relu
+    dropout: 0.3
+    learning_rate: 0.001
+    epochs: 50
+    batch_size: 32
+
+  # ---- Transfer Learning (ResNet50) settings ----
+  resnet50:
+    pretrained: true
+    freeze_backbone: false  # set true to only train the head first
+    learning_rate: 0.0001
+    epochs: 30
+    batch_size: 32
+    scheduler_step: 10
+    scheduler_gamma: 0.1
+
+evaluate:
+  metric: macro_f1          # our primary competition metric
+  save_confusion_matrix: true
+  save_roc_curve: false     # skip for now, too many classes
