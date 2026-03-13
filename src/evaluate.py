@@ -109,8 +109,10 @@ def evaluate_resnet50(params):
     n_classes    = checkpoint["n_classes"]
 
     # rebuild the same model architecture
-    model = models.resnet50(weights=None)
-    model.fc = nn.Linear(model.fc.in_features, n_classes)
+    # model = models.resnet50(weights=None)
+    # model.fc = nn.Linear(model.fc.in_features, n_classes)
+    model = models.efficientnet_b0(weights=None)
+    model.classifier[1] = nn.Linear(model.classifier[1].in_features, n_classes)
     model.load_state_dict(checkpoint["model_state_dict"])
     model = model.to(device)
     model.eval()
