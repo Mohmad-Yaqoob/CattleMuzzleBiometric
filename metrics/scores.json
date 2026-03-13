@@ -1,0 +1,29 @@
+{
+  "macro_f1": 0.2891,
+  "accuracy": 0.5221,
+  "model_type": "resnet50",
+  "n_test": 113,
+  "n_classes": 20,
+  "per_class_f1": {
+    "Brindavan": 0.7143,
+    "Cattle photos": 0.8,
+    "Gir": 0.5161,
+    "Gir Cross": 0.0,
+    "HF": 0.5,
+    "HF Cross": 0.5,
+    "Haryana": 0.3077,
+    "Jersey Cross": 0.5,
+    "Kangeyam": 0.0,
+    "Kangeyam Cross": 0.6667,
+    "Kangreze": 0.4444,
+    "Merithan Cross": 0.0,
+    "Ongloe": 0.0,
+    "Ongloe Cross": 0.0,
+    "Rathi": 0.0,
+    "Red Sindhi": 0.4615,
+    "Sahiwal": 0.3704,
+    "Sindhi Cross": 0.0,
+    "Tharparkar": 0.0,
+    "Vechur": 0.0
+  }
+}
