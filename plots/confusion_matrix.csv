@@ -1,7 +1,7 @@
 actual,predicted,count
 Brindavan,Brindavan,24
 Brindavan,HF Cross,1
-Brindavan,Haryana,1
+Brindavan,Kangreze,1
 Cattle photos,Cattle photos,10
 Gir,Brindavan,1
 Gir,Cattle photos,1
@@ -20,10 +20,10 @@ Kangeyam,Brindavan,1
 Kangeyam,Kangeyam,2
 Kangeyam,Kangreze,1
 Kangeyam Cross,Kangeyam Cross,1
-Kangreze,Brindavan,3
+Kangreze,Brindavan,2
 Kangreze,Gir,1
 Kangreze,Kangreze,5
-Kangreze,Sahiwal,1
+Kangreze,Sahiwal,2
 Merithan Cross,Merithan Cross,1
 Ongloe,HF Cross,1
 Ongloe Cross,HF Cross,1
@@ -31,8 +31,8 @@ Rathi,Gir,2
 Red Sindhi,Gir,3
 Red Sindhi,Red Sindhi,5
 Sahiwal,Brindavan,2
+Sahiwal,Gir,1
 Sahiwal,Kangreze,1
-Sahiwal,Red Sindhi,1
 Sahiwal,Sahiwal,5
 Sindhi Cross,Red Sindhi,1
 Tharparkar,Kangreze,1
