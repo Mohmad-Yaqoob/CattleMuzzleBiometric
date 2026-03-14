@@ -63,9 +63,9 @@ dvc plots show
 
 | Branch | Model | Feature | Macro F1 |
 |--------|-------|---------|----------|
-| `exp/traditional-ml` | SVM | HOG | TBD |
-| `exp/shallow-nn` | MLP | HOG | TBD |
-| `exp/transfer-learning` | ResNet50 | CNN | TBD |
+| `exp/traditional-ml` | SVM (RBF) | HOG+PCA(50) | 0.1346 |
+| `exp/shallow-nn` | MLP (512→256→128) | HOG+PCA(50) | 0.1071 |
+| `exp/transfer-learning` | EfficientNet-B0 | ImageNet pretrained | 0.4578 |
 
 ---
 
@@ -102,7 +102,11 @@ dvc plots show plots/confusion_matrix.csv
 | Tag | Description |
 |-----|-------------|
 | `data-v1` | Raw dataset added to DVC |
-| `data-v2` | Augmented processed dataset |
+| `data-v1-prepared` | Resized 224×224, 90/10 split |
+| `data-v2` | Augmented dataset (150 images/class) |
+| `exp-svm-v1` | SVM experiment — Macro F1: 0.1346 |
+| `exp-mlp-v1` | MLP experiment — Macro F1: 0.1071 |
+| `exp-resnet-v1` | EfficientNet-B0 — Macro F1: 0.4578 |
 
 ---
 
