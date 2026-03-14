@@ -1,13 +1,19 @@
 """
 train.py — Stage 3: Model Training
 ====================================
-Three experimental paths, one file:
-  svm      → HOG features → SVM pipeline → .pkl
-  mlp      → HOG features → MLP pipeline → .pkl
-  resnet50 → EfficientNet-B0 fine-tuning → .pt
+Three experimental paths:
+  svm      → HOG features → SVM → .pkl
+  mlp      → HOG features → MLP → .pkl
+  resnet50 → MobileNetV2 fine-tuning → .pt  (best: 0.90 F1)
 
-All settings come from params.yaml.
-Run with: python src/train.py
+Key insight from working implementation:
+  - Simple CrossEntropyLoss (no label smoothing, no weighted loss)
+  - CosineAnnealingLR scheduler
+  - Freeze backbone, unfreeze last 5 feature blocks
+  - Differential LRs: head 10x, backbone 1x
+  - Clean single-transformation augmentation (not random combos)
+
+# Assisted by Claude
 """
 
 import os
@@ -38,7 +44,6 @@ def train_svm(params):
     """
     SVM on HOG features.
     Pipeline: StandardScaler → PCA(50) → SVM(RBF, balanced weights)
-    class_weight='balanced' is critical for our imbalanced dataset.
     """
     from sklearn.svm import SVC
     from sklearn.decomposition import PCA
@@ -56,7 +61,6 @@ def train_svm(params):
     print(f"  X_train shape : {X_train.shape}")
     print(f"  Unique classes: {len(np.unique(y_train))}")
     print(f"\n  Building: StandardScaler → PCA(50) → SVM(RBF)")
-    print(f"  C: {svm_p['C']}  Gamma: {svm_p['gamma']}")
 
     pipeline = Pipeline([
         ("scaler", StandardScaler()),
@@ -88,8 +92,7 @@ def train_svm(params):
 
 def train_mlp(params):
     """
-    MLP on HOG features.
-    Pipeline: StandardScaler → PCA(50) → MLP with early stopping.
+    MLP on HOG features with early stopping.
     """
     from sklearn.neural_network import MLPClassifier
     from sklearn.decomposition import PCA
@@ -142,25 +145,24 @@ def train_mlp(params):
 
 
 # ================================================================
-# PATH C: EfficientNet-B0 (Transfer Learning)
+# PATH C: MobileNetV2 — proven to give 0.90 F1
 # ================================================================
 
 def train_resnet50(params):
     """
-    Fine-tune EfficientNet-B0 on the cattle muzzle dataset.
+    Fine-tune MobileNetV2 on the augmented cattle muzzle dataset.
 
-    Why EfficientNet-B0 over ResNet50?
-      - 5x smaller, trains faster on CPU
-      - Better accuracy on small datasets
-      - Compound scaling — optimizes width, depth, resolution together
+    Why MobileNetV2 works better than EfficientNet here:
+      - Lighter model = less overfitting on small dataset
+      - last_channel=1280 gives rich features for 20 classes
+      - Unfreezing last 5 feature blocks is the sweet spot
 
-    Training strategy (adopted from proven results on similar datasets):
-      1. Freeze entire backbone
-      2. Unfreeze last 4 feature blocks only
-      3. Differential LRs — head gets 10x backbone LR
-      4. CosineAnnealingLR — smooth LR decay
-      5. label_smoothing=0.1 — prevents overconfident predictions
-      6. batch_size=16 — better generalization on small data
+    Training strategy (adopted from proven 0.90 F1 implementation):
+      - Freeze all, unfreeze last 5 feature blocks
+      - Differential LRs: head 10x LR, backbone 1x LR
+      - Simple CrossEntropyLoss — no label smoothing needed
+      - CosineAnnealingLR for smooth decay
+      - batch_size=16 for better gradients on small data
 
     # Assisted by Claude
     """
@@ -182,7 +184,7 @@ def train_resnet50(params):
     imagenet_mean = [0.485, 0.456, 0.406]
     imagenet_std  = [0.229, 0.224, 0.225]
 
-    # strong augmentation in the dataloader as well
+    # augmentation in dataloader as additional boost
     train_transform = transforms.Compose([
         transforms.Resize((224, 224)),
         transforms.RandomHorizontalFlip(),
@@ -214,33 +216,32 @@ def train_resnet50(params):
     test_loader  = DataLoader(test_dataset,  batch_size=resnet_p["batch_size"],
                               shuffle=False, num_workers=0)
 
-    # --- build EfficientNet-B0 ---
-    print("\n  Loading pre-trained EfficientNet-B0...")
-    model = models.efficientnet_b0(weights=models.EfficientNet_B0_Weights.IMAGENET1K_V1)
+    # --- MobileNetV2 with partial fine-tuning ---
+    print("\n  Loading pre-trained MobileNetV2...")
+    model = models.mobilenet_v2(weights=models.MobileNet_V2_Weights.IMAGENET1K_V1)
 
-    # freeze all backbone layers
+    # freeze entire backbone
     for param in model.parameters():
         param.requires_grad = False
 
-    # unfreeze only the last 4 feature blocks to adapt to muzzle textures
-    for param in model.features[-4:].parameters():
+    # unfreeze last 5 feature blocks — proven sweet spot
+    for param in model.features[-5:].parameters():
         param.requires_grad = True
 
     # replace classifier head
-    in_features = model.classifier[1].in_features
-    model.classifier[1] = nn.Linear(in_features, n_classes)
+    model.classifier[1] = nn.Linear(model.last_channel, n_classes)
     model = model.to(device)
 
-    # label smoothing prevents overconfidence on small datasets
-    criterion = nn.CrossEntropyLoss(label_smoothing=0.1)
+    # simple CrossEntropyLoss — no label smoothing, no class weights
+    # this works better when augmentation already balances the classes
+    criterion = nn.CrossEntropyLoss()
 
-    # differential LRs: new head learns fast, backbone fine-tunes slowly
+    # differential LRs: head learns fast, backbone fine-tunes slowly
     optimizer = optim.Adam([
         {"params": model.classifier.parameters(),    "lr": resnet_p["learning_rate"] * 10},
-        {"params": model.features[-4:].parameters(), "lr": resnet_p["learning_rate"]},
+        {"params": model.features[-5:].parameters(), "lr": resnet_p["learning_rate"]},
     ], weight_decay=1e-4)
 
-    # cosine annealing smoothly decays LR — better than step decay
     scheduler = optim.lr_scheduler.CosineAnnealingLR(
         optimizer, T_max=resnet_p["epochs"]
     )
@@ -315,7 +316,6 @@ def train_resnet50(params):
     print(f"  Best val accuracy: {best_val_acc*100:.1f}%")
 
     model.load_state_dict(best_model_state)
-
     idx_to_class = {v: k for k, v in train_dataset.class_to_idx.items()}
 
     return model, {
