@@ -44,7 +44,6 @@ def augment_image(img, rng):
       - Gaussian blur (mild)
       - Sharpness adjustment
 
-    # Assisted by Claude
     """
     # horizontal flip — 50% chance
     if rng.random() > 0.5:
@@ -173,7 +172,7 @@ def main():
 
     # how many images per class we want after augmentation
     # set this based on your largest reasonable class
-    target_per_class = 150
+    target_per_class = 80
 
     prepared_dir  = Path("data/prepared")
     processed_dir = Path("data/processed")
