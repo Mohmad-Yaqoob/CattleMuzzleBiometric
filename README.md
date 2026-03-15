@@ -103,10 +103,24 @@ dvc plots show plots/confusion_matrix.csv
 |-----|-------------|
 | `data-v1` | Raw dataset added to DVC |
 | `data-v1-prepared` | Resized 224×224, 90/10 split |
-| `data-v2` | Augmented dataset (150 images/class) |
+| `data-v2` | Augmented dataset (80 images/class) |
 | `exp-svm-v1` | SVM experiment — Macro F1: 0.1346 |
 | `exp-mlp-v1` | MLP experiment — Macro F1: 0.1071 |
-| `exp-resnet-v1` | EfficientNet-B0 — Macro F1: 0.4578 |
+| `exp-resnet-v1` | EfficientNet-B0 — Macro F1: 0.2742 |
+| `exp-resnet-v2` | MobileNetV2 — Macro F1: 0.4834 |
+| `exp-resnet-v3` | MobileNetV2 + TTA — Macro F1: 0.4868 |
+| `exp-final-v1` | **FINAL: MobileNetV2 + TTA — Macro F1: 0.9211** |
+
+---
+
+## 🎬 Screen Recording
+
+A screen recording walkthrough of the complete pipeline is included in the repository as `video2468322305.mp4`. It covers:
+- Dataset structure and DVC versioning
+- Pipeline architecture (dvc.yaml and params.yaml)
+- All three experiments with results
+- Live demo of dvc metrics show and dvc repro --dry
+- Confusion matrix visualization
 
 ---
 
