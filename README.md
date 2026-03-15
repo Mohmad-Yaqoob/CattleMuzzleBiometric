@@ -56,7 +56,19 @@ dvc metrics show
 # 7. See plots
 dvc plots show
 ```
+## 📦 Dataset Setup
 
+The raw dataset is DVC tracked. To get the data:
+
+**Option 1 — DVC Pull (after authentication):**
+```bash
+dvc pull
+```
+
+**Option 2 — Manual Download:**
+1. Download from: https://drive.google.com/drive/folders/19VlsQWjrBxTXxigJFQadBsjt9XwjBVwW
+2. Extract and place contents in `data/raw/`
+3. Run `dvc repro`
 ---
 
 ## 🧪 Experiments
