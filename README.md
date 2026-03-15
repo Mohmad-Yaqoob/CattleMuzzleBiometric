@@ -34,7 +34,7 @@ cattle-biometrics/
 
 ```bash
 # 1. Clone the repo
-git clone <your-repo-url>
+git clone https://github.com/DA5402-MLOps-JAN26/assignment-3-Mohmad-Yaqoob
 cd cattle-biometrics
 
 # 2. Create and activate virtual environment
@@ -65,7 +65,7 @@ dvc plots show
 |--------|-------|---------|----------|
 | `exp/traditional-ml` | SVM (RBF) | HOG+PCA(50) | 0.1346 |
 | `exp/shallow-nn` | MLP (512→256→128) | HOG+PCA(50) | 0.1071 |
-| `exp/transfer-learning` | EfficientNet-B0 | ImageNet pretrained | 0.4578 |
+| `exp/transfer-learning` | **MobileNetV2 + TTA** | **ImageNet** | **0.9211** |
 
 ---
 
