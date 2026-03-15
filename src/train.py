@@ -1,5 +1,5 @@
-# Assisted by ChatGPT
-# Pipeline design, backbone selection logic, and branching implemented by Ajaz Hussain
+# Assisted by Claude
+# Pipeline design, backbone selection logic, and branching implemented by Mohmad Yaqoob
 
 import os
 import yaml

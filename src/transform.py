@@ -1,4 +1,4 @@
-# Assisted by ChatGPT
+# Assisted by Claude
 import os
 import shutil
 import yaml

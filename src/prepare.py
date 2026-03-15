@@ -1,5 +1,5 @@
-# Assisted by ChatGPT
-# Pipeline design, augmentation strategy, and experiment logic implemented by Ajaz Hussain
+# Assisted by Claude
+# Pipeline design, augmentation strategy, and experiment logic implemented by Mohmad Yaqoob
 
 import os
 import shutil

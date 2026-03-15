@@ -1,5 +1,5 @@
-# Assisted by ChatGPT
-# Evaluation logic, TTA strategy, and model selection implemented by Ajaz Hussain
+# Assisted by Claude
+# Evaluation logic, TTA strategy, and model selection implemented by Mohmad Yaqoob
 
 import os
 import json
