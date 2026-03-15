@@ -30,45 +30,44 @@ cattle-biometrics/
 
 ---
 
-## 🚀 Quickstart
+## 📦 Dataset Setup
 
+The dataset is NOT stored in git (it's DVC tracked). Run this once to download it:
+```bash
+python download_data.py
+```
+
+This downloads all cattle breed folders into `data/raw/` automatically.
+
+> If the script fails, manually download from:
+> https://drive.google.com/drive/folders/19VlsQWjrBxTXxigJFQadBsjt9XwjBVwW
+> and place all folders inside `data/raw/`
+
+---
+
+## 🚀 Quickstart
 ```bash
 # 1. Clone the repo
 git clone https://github.com/DA5402-MLOps-JAN26/assignment-3-Mohmad-Yaqoob
-cd cattle-biometrics
+cd assignment-3-Mohmad-Yaqoob
 
-# 2. Create and activate virtual environment
+# 2. Create virtual environment
 python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
+source venv/Scripts/activate    # Windows
+# source venv/bin/activate      # Linux/Mac
 
 # 3. Install dependencies
 pip install -r requirements.txt
 
-# 4. Pull the data (after DVC remote is configured)
-dvc pull
+# 4. Download dataset
+python download_data.py
 
-# 5. Run the full pipeline
+# 5. Run full pipeline
 dvc repro
 
-# 6. See metrics
+# 6. View metrics
 dvc metrics show
-
-# 7. See plots
-dvc plots show
 ```
-## 📦 Dataset Setup
-
-The dataset is available at the official assignment link:
-**https://drive.google.com/drive/folders/19VlsQWjrBxTXxigJFQadBsjt9XwjBVwW**
-
-Steps to reproduce:
-1. Download the dataset from the link above
-2. Place all breed folders inside `data/raw/`
-3. Run `dvc repro` to execute the full pipeline
-
-> Note: DVC remote is configured (gdrive) but requires Google OAuth.
-> Manual download is the recommended approach for reproducibility.
----
 
 ## 🧪 Experiments
 
