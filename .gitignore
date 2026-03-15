@@ -37,3 +37,9 @@ models/
 
 
 # ── OS
+
+# ── New processed folders (DVC handles these)
+data/processed_v1/
+data/processed_v2/
+features/
+dvc_plots/
