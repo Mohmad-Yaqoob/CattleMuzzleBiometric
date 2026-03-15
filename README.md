@@ -58,17 +58,16 @@ dvc plots show
 ```
 ## 📦 Dataset Setup
 
-The raw dataset is DVC tracked. To get the data:
+The dataset is available at the official assignment link:
+**https://drive.google.com/drive/folders/19VlsQWjrBxTXxigJFQadBsjt9XwjBVwW**
 
-**Option 1 — DVC Pull (after authentication):**
-```bash
-dvc pull
-```
+Steps to reproduce:
+1. Download the dataset from the link above
+2. Place all breed folders inside `data/raw/`
+3. Run `dvc repro` to execute the full pipeline
 
-**Option 2 — Manual Download:**
-1. Download from: https://drive.google.com/drive/folders/19VlsQWjrBxTXxigJFQadBsjt9XwjBVwW
-2. Extract and place contents in `data/raw/`
-3. Run `dvc repro`
+> Note: DVC remote is configured (gdrive) but requires Google OAuth.
+> Manual download is the recommended approach for reproducibility.
 ---
 
 ## 🧪 Experiments
