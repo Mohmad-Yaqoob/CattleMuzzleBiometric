@@ -1,2 +1,6 @@
 model,macro_f1
-cnn_mobilenet_v2,0.92107
+svm,0.13460
+mlp,0.10710
+efficientnet,0.27420
+mobilenet_v1,0.48340
+mobilenet_tta,0.92107
