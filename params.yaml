@@ -1,44 +1,54 @@
 # ============================================================
 # params.yaml — Single source of truth for ALL hyperparameters
-# If you change anything here, DVC will only re-run the stages
-# that actually depend on what you changed. That's the magic.
 # ============================================================
 
+image_size: 224
+
+split:
+  train_ratio: 0.9
+  seed: 42
+  min_images: 3
+  target_train_per_class: 80
+
+features:
+  method: hog
+  orientations: 9
+  pixels_per_cell: 8
+  cells_per_block: 2
+
+training:
+  model: cnn               # options: svm, mlp, cnn
+  backbone: mobilenet_v2   # options: mobilenet_v2, efficientnet_b0, resnet50
+  svm_c: 10.0
+  svm_kernel: rbf
+  mlp_hidden: [256, 128]
+  mlp_max_iter: 500
+  epochs: 30
+  lr: 0.0001
+  batch_size: 16
+  freeze_layers: true
+
+# DVC pipeline params (keep for compatibility)
 prepare:
-  image_size: 224          # resize all images to 128x128 pixels
-  test_split: 0.10         # 10% goes to the untouched test set
-  val_split: 0.15          # 15% of training data becomes validation
-  random_seed: 42          # fix the seed so splits are always the same
-  min_images_per_class: 3  # ignore any cattle folder with fewer than 3 images
+  image_size: 224
+  test_split: 0.10
+  val_split: 0.15
+  random_seed: 42
+  min_images_per_class: 3
 
-transform:
-  # ---- Augmentation settings (used in v2 processed data) ----
-  augment: true
-  horizontal_flip: true
-  rotation_degrees: 15
-  brightness_jitter: 0.2
-  contrast_jitter: 0.2
-
-  # ---- Feature extraction settings (used for SVM and MLP) ----
-  feature_type: hog        # options: hog, sift, raw
-  hog_orientations: 9
-  hog_pixels_per_cell: 8
-  hog_cells_per_block: 2
+evaluate:
+  metric: macro_f1
+  save_confusion_matrix: true
+  save_roc_curve: false
 
 train:
-  # ---- Shared settings ----
+  model_type: resnet50
   random_seed: 42
-  model_type: resnet50     # options: svm, mlp, resnet50
-                           # Change this to switch experiments
-
-  # ---- SVM settings ----
   svm:
     kernel: rbf
     C: 10.0
     gamma: scale
     probability: true
-
-  # ---- MLP settings ----
   mlp:
     hidden_layers: [512, 256, 128]
     activation: relu
@@ -46,18 +56,11 @@ train:
     learning_rate: 0.001
     epochs: 50
     batch_size: 32
-
-  # ---- Transfer Learning (ResNet50) settings ----
   resnet50:
     pretrained: true
-    freeze_backbone: true
+    freeze_backbone: false
     learning_rate: 0.0001
     epochs: 30
     batch_size: 16
     scheduler_step: 10
     scheduler_gamma: 0.1
-
-evaluate:
-  metric: macro_f1          # our primary competition metric
-  save_confusion_matrix: true
-  save_roc_curve: false     # skip for now, too many classes
