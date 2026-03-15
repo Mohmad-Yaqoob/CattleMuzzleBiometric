@@ -1,9 +1,6 @@
 """
 augment_data.py — Smart Data Augmentation
 ==========================================
-Key insight: Don't make all classes equal by generating hundreds of
-fake copies from 2-3 real images. That causes overfitting on synthetic
-data. Instead, augment each REAL image a fixed number of times.
 
 Strategy:
   - Each real image gets augmented N times (augment_multiplier)
